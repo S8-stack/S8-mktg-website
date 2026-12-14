@@ -1,5 +1,7 @@
 (() => {
-  const VERSION = "v1.2.0";
+  // Release markers: see RELEASING.md before changing them.
+  const VERSION = "v1.3.0";
+  const PREVIOUS_VERSION = "v1.2.0";
 
   const NAV = [
     { href: "/", label: "Home" },
@@ -179,6 +181,7 @@
       return `<h4>${g.title}</h4>${items}`;
     }).join("");
     return `<input type="search" placeholder="Filter docs" aria-label="Filter documentation" data-doc-filter>
+      <p class="docs-version">Aligned with S8 <strong>${VERSION}</strong></p>
       ${groups}`;
   }
 
@@ -346,4 +349,5 @@
   });
 
   window.S8_VERSION = VERSION;
+  window.S8_PREVIOUS_VERSION = PREVIOUS_VERSION;
 })();

@@ -188,4 +188,4 @@ From Java: `new S8StackBuilder(new S8BuildContext(), BuildPolicy.FORCE, "S8/S8-p
 
 ## Version
 
-Public current: S8 v1.2.0. Download: https://download.stack8.tech/S8-1.2.0.zip. Domain: stack8.tech. Copyright Pierre Convert. Contact: pierre.convert@stack8.tech.
+Public current: S8 v1.3.0. Download: https://download.stack8.tech/S8-1.3.0.zip. Everything in this file and under https://stack8.tech/docs/ is aligned with v1.3.0. Previous version: v1.2.0, https://download.stack8.tech/S8-1.2.0.zip. Domain: stack8.tech. Copyright Pierre Convert. Contact: pierre.convert@stack8.tech.

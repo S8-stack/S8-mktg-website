@@ -9,3 +9,4 @@ bin
 tools
 .claude
 sources
+RELEASING.md

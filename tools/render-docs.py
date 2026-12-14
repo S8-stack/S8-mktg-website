@@ -27,7 +27,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=22">
+  <link rel="stylesheet" href="/assets/css/site.css?v=23">
 </head>
 <body>
   <div id="site-header"></div>
@@ -43,10 +43,14 @@ HEAD = """<!DOCTYPE html>
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=20"></script>
+  <script src="/assets/js/site.js?v=21"></script>
 </body>
 </html>
 """
+
+
+# The S8 release every page under docs/ describes. See RELEASING.md.
+S8_VERSION = "1.3.0"
 
 
 def codebox(filename, lang, src):
@@ -68,6 +72,7 @@ def emit(path, title, desc, canonical, body):
         .replace("@@DESC@@", desc)
         .replace("@@CANONICAL@@", canonical)
         .replace("@@BODY@@", body.strip())
+        .replace("@@S8_VERSION@@", S8_VERSION)
     )
     out = ROOT / path
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -92,9 +97,10 @@ emit(
 <h1 class="plain">What is S8</h1>
 <div class="badge-row">
   <span class="badge badge-api">S8 stack</span>
-  <span class="badge">v1.2.0</span>
+  <span class="badge">v@@S8_VERSION@@</span>
   <span class="badge">JAVA</span>
 </div>
+<p class="docs-aligned">All documentation on this site is aligned with <strong>S8 v@@S8_VERSION@@</strong>: every package, signature, and config key shown is the one that release ships.</p>
 <p>S8 (Stack8) is a unified JAVA stack. The web server, the front, the databases, and the orchestration are already supplied and tightly assembled. You do not pick a servlet container, then a front framework, then a database product, then an integration layer. You write against one API.</p>
 <p>The stack abstracts the low-level webapp machinery: HTTP/2 and TLS, request mapping, the thread model, databases, and the front/back API.</p>
 <div class="intent">
