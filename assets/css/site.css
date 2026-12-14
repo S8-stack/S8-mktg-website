@@ -1303,6 +1303,23 @@ body.home .site-footer {
   .hero-logo { width: 5.75rem; }
 }
 
+/* Portrait (phones held upright, tall windows): the logo sits on top of the
+   title, both centred. Landscape keeps the logo beside the title. */
+@media (orientation: portrait) {
+  .hero-title {
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+  }
+  .hero-logo { width: clamp(9rem, 40vw, 14rem); }
+  .hero h1 {
+    max-width: 18ch;
+    font-size: clamp(1.9rem, 8.6vw, 3.6rem);
+    text-wrap: balance;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .tech-deck .square-grid-card > img { transition: none; }
