@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>S8Env and modes — S8 Docs</title>
-  <meta name="description" content="S8Env.LOCAL, S8Mode DEV/PROD, and /etc/s8-conf.properties.">
+  <title>Environment and modes — S8 Docs</title>
+  <meta name="description" content="/etc/s8-conf.properties: JAVA_HOME, codebase.root, stack.root, log.path — and the codebase / stack modes.">
   <link rel="canonical" href="https://stack8.tech/docs/modules/s8-env.html">
   <meta property="og:image" content="https://stack8.tech/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -30,10 +30,10 @@
     <div class="docs-main" id="content">
       <div class="docs-wide">
         <article>
-<p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/modules/">Modules</a> / S8Env</p>
-<h1>S8Env</h1>
-<div class="badge-row"><span class="badge badge-api">com.s8.meta.env.environment</span></div>
-<p>Global environment, loaded from <code>/etc/s8-conf.properties</code> as <code>S8Env.LOCAL</code>.</p>
+<p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/modules/">Modules</a> / Environment</p>
+<h1 class="plain">Environment &amp; modes</h1>
+<div class="badge-row"><span class="badge badge-api">/etc/s8-conf.properties</span></div>
+<p>One machine file names the JDK and the two roots every module path is resolved against. <code>s8-tools</code> and the running stack read the same file.</p>
 <h2 id="conf">Machine config</h2>
 <div class="codebox">
   <div class="codebox-bar">
@@ -41,18 +41,31 @@
     <button class="copy" type="button" data-copy>Copy</button>
   </div>
   <pre data-lang="properties"><code class="lang-properties">JAVA_HOME = /Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home
-dev.stack = /Users/you/qx/git
-prod.stack = /Users/you/stack
+
+codebase.root = /Users/you/codebase
+stack.root = /Users/you/stack
+
+log.path = ~/logs
 </code></pre>
 </div>
-<h2 id="mode">S8Mode</h2>
+<table class="params">
+  <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>JAVA_HOME</code></td><td>The JDK used to compile and to run.</td></tr>
+    <tr><td><code>codebase.root</code></td><td>The checkout tree. A module target such as <code>S8/S8-API</code> is <code>&lt;root&gt;/&lt;target&gt;</code>.</td></tr>
+    <tr><td><code>stack.root</code></td><td>The published tree: jars, <code>web-classes</code>, launch scripts.</td></tr>
+    <tr><td><code>log.path</code></td><td>Where <a href="/docs/api/log.html"><code>S8.LOG</code></a> writes. Defaults to <code>~/logs</code>.</td></tr>
+  </tbody>
+</table>
+<div class="note"><strong>Renamed</strong> The roots were <code>dev.stack</code> and <code>prod.stack</code>. They are now <code>codebase.root</code> and <code>stack.root</code>.</div>
+<h2 id="mode">Modes</h2>
 <ul>
-  <li><code>DEV</code> — <code>isJar() == false</code>, sources under <code>dev.stack</code>.</li>
-  <li><code>PROD</code> — <code>isJar() == true</code>, jars under <code>prod.stack</code>.</li>
-  <li><code>UNDEFINED</code> — not yet resolved.</li>
+  <li><strong>Codebase</strong> — classes loaded from under <code>codebase.root</code>. Not a jar. Web files are read from <code>web-sources</code>.</li>
+  <li><strong>Stack</strong> — classes loaded from under <code>stack.root</code>. A jar. Web files are read from <code>web-classes</code>.</li>
 </ul>
-<p><code>S8Env.getRootPath(mode)</code>, <code>getDevRootPath()</code>, <code>getProdRootPath()</code> are the path helpers the rest of the stack uses.</p>
-<p><code>S8ModuleUtilities.retrieveS8Counterpart(Module, verbose)</code> reflects the static <code>MODULE</code> field declared by <code>@S8ModuleDescriptor</code>.</p>
+<p>There is no <code>mode</code> entry in the file. The mode is deduced from where the module classes were loaded.</p>
+<h2 id="grade">Grade</h2>
+<p>A module also carries an <code>S8Grade</code>, read from the <code>grade</code> key of its <a href="/docs/build/properties.html"><code>build.properties</code></a>: <code>DEVELOPMENT</code> (no caching), <code>TESTING</code> (no hard caching), <code>PRODUCTION</code>, <code>LEGACY</code> (frozen). The short forms <code>dev</code>, <code>test</code>, and <code>prod</code> are accepted.</p>
 <div class="note"><strong>Registry</strong> <code>S8Modules.CENTER</code> exists; lookup methods are currently commented out. The live pattern is <code>SomeClass.MODULE</code>.</div>
         </article>
         <nav class="toc" data-toc></nav>
@@ -60,6 +73,6 @@ prod.stack = /Users/you/stack
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

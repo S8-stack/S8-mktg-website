@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>S8 API overview — S8 Docs</title>
-  <meta name="description" content="Map of the S8 public API in com.s8.meta.api.">
+  <meta name="description" content="Map of the S8 public API in com.s8.api.">
   <link rel="canonical" href="https://stack8.tech/docs/api/">
   <meta property="og:image" content="https://stack8.tech/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -33,38 +33,42 @@
 <p class="crumb"><a href="/docs/">Docs</a> / API</p>
 <h1 class="plain">API overview</h1>
 <div class="badge-row">
-  <span class="badge badge-api">com.s8.meta.api</span>
-  <span class="badge">module S8-meta-API</span>
+  <span class="badge badge-api">com.s8.api</span>
+  <span class="badge">target S8/S8-API</span>
 </div>
-<p>All application code talks to S8 through <code>com.s8.meta.api</code>. It is an API-only module: interfaces, annotations, and request types. Implementations arrive via <code>ServiceLoader</code>.</p>
+<p>All application code talks to S8 through <code>com.s8.api</code>. It is an API-only module with no dependency: interfaces, annotations, and request types. Implementations arrive via <code>ServiceLoader</code>.</p>
 <div class="note">
   <strong>Current names</strong>
-  Live sources use <code>S8SyncFlow</code>, <code>S8.WEB_SERVER_FACTORY</code>, and <code>com.s8.meta.api.front</code>. Older comments may still say <code>S8AsyncFlow</code> or <code>S8.FACTORY</code>. Prefer the signatures on these pages.
+  The module is <code>com.s8.api</code> (it was <code>com.s8.meta.api</code>). <code>createWebServer</code> takes <code>(configPathname, setup)</code> — the boot-layer class argument is gone. Module types moved into <code>com.s8.api.meta</code>, and the log is <code>S8.LOG</code>. Older comments may still say <code>S8AsyncFlow</code> or <code>S8.FACTORY</code>. Prefer the signatures on these pages.
 </div>
 <h2 id="packages">Packages</h2>
 <dl class="deflist">
-  <dt><a href="/docs/api/s8.html">com.s8.meta.api</a></dt>
-  <dd>Façade <code>S8</code> holding the SPI factories.</dd>
-  <dt><a href="/docs/api/server.html">com.s8.meta.api.server</a></dt>
+  <dt><a href="/docs/api/s8.html">com.s8.api</a></dt>
+  <dd>Façade <code>S8</code> holding the log and the SPI factories.</dd>
+  <dt><a href="/docs/api/server.html">com.s8.api.server</a></dt>
   <dd>Web server factory, server, boot method, parameters.</dd>
-  <dt><a href="/docs/api/s8-sync-flow.html">com.s8.meta.api.flow</a></dt>
-  <dd>The orchestration flow, user, exceptions.</dd>
-  <dt><a href="/docs/api/front.html">com.s8.meta.api.front</a></dt>
+  <dt><a href="/docs/api/s8-sync-flow.html">com.s8.api.flow</a></dt>
+  <dd>The orchestration flow, user, task profiles, delegation, exceptions.</dd>
+  <dt><a href="/docs/api/front.html">com.s8.api.front</a></dt>
   <dd>Remote UI graph: session, objects, vertices, inbound/outbound.</dd>
-  <dt><a href="/docs/api/tables.html">com.s8.meta.api.flow.table</a></dt>
+  <dt><a href="/docs/api/tables.html">com.s8.api.flow.table</a></dt>
   <dd>Flash key/value tables of <code>RowS8Object</code>.</dd>
-  <dt><a href="/docs/api/spaces.html">com.s8.meta.api.flow.space</a></dt>
-  <dd>Object-graph spaces.</dd>
-  <dt><a href="/docs/api/repositories.html">com.s8.meta.api.flow.repository</a></dt>
+  <dt><a href="/docs/api/spaces.html">com.s8.api.flow.space</a></dt>
+  <dd>Object-graph spaces, accessed through a handler.</dd>
+  <dt><a href="/docs/api/repositories.html">com.s8.api.flow.repository</a></dt>
   <dd>Git-like object repositories.</dd>
-  <dt><a href="/docs/api/mail.html">com.s8.meta.api.flow.mail</a></dt>
+  <dt><a href="/docs/api/mail.html">com.s8.api.flow.mail</a></dt>
   <dd>Outbound mail through the flow.</dd>
-  <dt><a href="/docs/api/annotations.html">com.s8.meta.api.annotations</a></dt>
+  <dt><a href="/docs/api/log.html">com.s8.api.log</a></dt>
+  <dd><code>S8Log</code> and the eight entry natures.</dd>
+  <dt><a href="/docs/api/annotations.html">com.s8.api.annotations</a></dt>
   <dd><code>@S8ObjectType</code>, <code>@S8Field</code>, <code>@S8Method</code>, <code>@S8RowType</code>.</dd>
-  <dt><a href="/docs/api/serial.html">serial / bytes</a></dt>
+  <dt><a href="/docs/api/serial.html">com.s8.api.serial / com.s8.api.bytes</a></dt>
   <dd>Binary protocol, prototypes, typed inflows/outflows.</dd>
-  <dt><a href="/docs/api/scripts.html">com.s8.meta.api.script</a></dt>
+  <dt><a href="/docs/api/scripts.html">com.s8.api.script</a></dt>
   <dd>Dev-ops scripts against a live flow.</dd>
+  <dt><a href="/docs/modules/s8-module.html">com.s8.api.meta</a></dt>
+  <dd><code>S8Module</code>, its factory, parameters, codebase, and grade.</dd>
 </dl>
 <h2 id="typical-flow">Typical call shape</h2>
 <div class="codebox">
@@ -73,7 +77,7 @@
     <button class="copy" type="button" data-copy>Copy</button>
   </div>
   <pre data-lang="java"><code class="lang-java">// boot
-S8.WEB_SERVER_FACTORY.createWebServer(config, BootClass, params ->
+S8.WEB_SERVER_FACTORY.createWebServer(config, params ->
     params.addBootMethod("/", flow -> { /* live S8SyncFlow */ }));
 
 // inside boot / inbound handler
@@ -91,6 +95,6 @@ flow.refresh();
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

@@ -16,17 +16,22 @@ Collapse the distance between an idea and a running product. S8 exists so you ca
 
 ## Current names (do not use stale ones)
 
-- Module: `com.s8.meta.api` (not `com.s8.api`)
+- Module: `com.s8.api`, target `S8/S8-API` (not `com.s8.meta.api` / `S8-meta-API`)
 - Flow: `S8SyncFlow` (not `S8AsyncFlow`)
 - Entry: `S8.WEB_SERVER_FACTORY` and `S8.SCRIPT_RUNNER_FACTORY` (not `S8.FACTORY`)
-- Front package: `com.s8.meta.api.front` (not `…web`)
+- `createWebServer(configPathname, setup)` — two arguments; the boot-layer class argument is gone
+- Front package: `com.s8.api.front` (not `…web`)
+- Modules: `S8.MODULE_FACTORY.create(target, RootClass.class, params -> …)` (not `new S8Module(…)`); types in `com.s8.api.meta`
+- Log: `S8.LOG.record(nature, issuer, user, event, messages…)`
+- Machine roots: `codebase.root` and `stack.root` (not `dev.stack` / `prod.stack`)
+- Build: `s8-tools compile <target>` (module `com.s8.tools`, not `S8-meta-build`)
 - Flows run on virtual threads. Write straight-line Java. Do not cache a flow.
 
 ## How an app is structured
 
 ```
 main
-  └─ S8.WEB_SERVER_FACTORY.createWebServer(configXml, BootClass, params ->
+  └─ S8.WEB_SERVER_FACTORY.createWebServer(configXml, params ->
          params.addBootMethod(S8BootMethod.MAIN_BOOT_PAGE, flow -> { ... }))
   └─ server.start()
 
@@ -41,15 +46,14 @@ boot(S8SyncFlow flow)          // virtual thread; live for this request only
 ## Hello server
 
 ```java
-import com.s8.meta.api.S8;
-import com.s8.meta.api.server.S8BootMethod;
-import com.s8.meta.api.server.S8WebServer;
+import com.s8.api.S8;
+import com.s8.api.server.S8BootMethod;
+import com.s8.api.server.S8WebServer;
 
 public class LaunchServer {
   public static void main(String[] args) throws Exception {
     S8WebServer server = S8.WEB_SERVER_FACTORY.createWebServer(
         "/path/to/app-config.xml",
-        LaunchServer.class,
         params -> params.addBootMethod(
             S8BootMethod.MAIN_BOOT_PAGE, AppBoot.INSTANCE));
     server.start();
@@ -71,10 +75,9 @@ public final class AppBoot implements S8BootMethod {
   }
 }
 
-@S8ObjectType(name = "app.HomeScreen")
 class HomeScreen extends S8FrontObject {
   HomeScreen(S8FrontSession front) {
-    super(front, "app.HomeScreen");
+    super(front, "/my-app/HomeScreen");
   }
   void setTitle(String title) {
     vertex.outbound().setStringUTF8Field("title", title);
@@ -82,12 +85,14 @@ class HomeScreen extends S8FrontObject {
 }
 ```
 
+The type name is a web path without `.js`: the browser loads `/my-app/HomeScreen.js` and takes the export named `HomeScreen`. That class needs `S8_render()`, `S8_dispose()`, and one `S8_set_<field>(value)` per outbound field (`S8_set_title` here). It calls back with `this.S8_vertex.runVoid("<inbound name>")`.
+
 Inbound functions receive `(S8SyncFlow flow, …)` and you call `flow.refresh()`.
 Inbound lambdas receive only the argument; the wrapper refreshes for you.
 
 ## S8SyncFlow
 
-Interface `com.s8.meta.api.flow.S8SyncFlow`. Short-lived. Virtual-threaded.
+Interface `com.s8.api.flow.S8SyncFlow`. Short-lived. Virtual-threaded.
 
 Constants: `CREATE_SPACE_IF_NOT_PRESENT`, `SAVE_IMMEDIATELY_AFTER`, `SHOULD_NOT_OVERRIDE`, `HEAD_VERSION = -0x62L`.
 
@@ -98,18 +103,22 @@ Methods:
 - `SpacesDB spaces()`
 - `RepositoriesDB repositories()`
 - `MailManager mail()`
-- `DelegatedRunner delegate()`
+- `DelegatedRunner delegate()` — `runBlock(S8DelegatedProfile, block)`, `runFunc(S8DelegatedProfile, func)`; profiles `FX0`…`FX7`, `IO_SSD`, `IO_LOCAL_DISK`, `IO_DATA_LAKE`
 - `void sendResponse(SendExtResponseS8Request)`
 - `void deliver(int load, S8WebResourceGenerator)`
 - `void refresh()`
 
 ## Persistence
 
-Tables (`TablesDB`): flash key/value of `RowS8Object`, annotated `@S8RowType`. `createTable`, `getRow`, `putRow`, `selectRows`.
+Tables (`TablesDB`): flash key/value of `RowS8Object` (`com.s8.api.flow.table.objects`), annotated `@S8RowType`. `createTable`, `getRow`, `putRow`, `selectRows`. Every response carries a `TableS8Status` (`OK`, `TABLE_DOES_NOT_EXIST`, …; `status.hasSucceed`).
 
-Spaces (`SpacesDB`): object-graph shells. `createSpace`, `exposeSpace`, `accessSpace`. Nodes extend `SpaceS8Object`.
+Spaces (`SpacesDB`): object-graph shells. `createSpace(new CreateSpaceS8Request(id, exposure, options))`, `exposeSpace`, `accessSpace(id, S8TaskProfile, handler[, options])`. Access runs through a `SpaceS8Handler`: `objects -> { … }` receives the space's own objects; read and change them there only. Responses carry `SpaceS8Status` and `version`. Option: `SpaceS8Options.WRITE_CHANGES_IMMEDIATELY_AFTER`. Nodes extend `SpaceS8Object` and call `reportFieldUpdate(name)`.
 
-Repositories (`RepositoriesDB`): git-like object repos. `createRepository`, `fork*`, `commitBranch`, `cloneBranch` (often at `HEAD_VERSION`). Nodes extend `RepoS8Object`.
+Repositories (`RepositoriesDB`): git-like object repos. `createRepository`, `getRepository`, `getBranch`, `forkRepository`, `forkBranch`, `commitBranch`, `cloneBranch` (at a version, or `HEAD_VERSION` by default). Create, commit, and fork responses return the `version`. Nodes extend `RepoS8Object`.
+
+## Log
+
+`S8.LOG` is an `S8Log`. `record(S8LogEntryNature nature, Class<?> issuer, S8User user, String event, String... messages)`; `format(Exception)` renders a stack trace. Natures: `TRACE`, `DEBUG`, `INFO`, `SUCCESS`, `WARNING`, `EXCEPTION`, `ERROR`, `FATAL`.
 
 ## Annotations
 
@@ -117,36 +126,38 @@ Repositories (`RepositoriesDB`): git-like object repos. `createRepository`, `for
 
 Wire names are the contract. Do not rename them without a migration.
 
-## Modules (S8-meta-env)
+## Modules (com.s8.api.meta)
 
-Sibling folders under a stack root. Machine config `/etc/s8-conf.properties`:
+A module is named by a target such as `S8/S8-API` and lives at `<root>/<target>`. Machine config `/etc/s8-conf.properties`:
 
 ```
 JAVA_HOME = …
-dev.stack = /path/to/git
-prod.stack = /path/to/stack
+codebase.root = /path/to/codebase
+stack.root = /path/to/stack
+log.path = ~/logs
 ```
 
-Each module: `public static final S8Module MODULE`, `@S8ModuleDescriptor` on `module-info.java`, `build.properties`.
+Each module: a root class with `public static final S8Module MODULE = S8.MODULE_FACTORY.create("S8/My-module", Root.class, params -> { params.declareWebSources(); })`, `@S8ModuleDescriptor(def = Root.class)` on `module-info.java`, and `build.properties`. Declare stored classes with `params.addRowClasses(…)`, `addSpaceClasses(…)`, `addRepoClasses(…)`.
 
-`S8Mode`: DEV (sources) vs PROD (jars). Web sources: `web-sources` in DEV, `web-classes` in PROD.
+Modes: codebase (classes under `codebase.root`, reads `web-sources`) vs stack (jars under `stack.root`, reads `web-classes`). The mode is deduced from where the classes were loaded; there is no setting.
 
-## Build (S8-meta-build)
+## Build (S8-tools)
 
 `build.properties` keys:
 - `module.java` (required) — JPMS name
-- `dependencies` — comma-separated **target folder names**, not Java names
-- `module.web`, `main`, `author` optional
-- `target=` is documentation; the loader uses the directory name
+- `dependencies` — comma-separated **target names** (e.g. `S8/S8-API`), not Java names
+- `target` — the module path under the root; keep it equal to the path you build
+- `main`, `grade`, `module.web`, `author` optional
 
-```java
-S8BuildContext context = new S8BuildContext(BuildPolicy.FORCE_REBUILD);
-new S8StackBuilder(context, "S8-pkgs-ui-aloe").build();
+```
+s8-tools compile -v S8/S8-pkgs-ui-aloe
+s8-tools start S8/S8-pkgs-ui-aloe
+s8-tools stop
 ```
 
-Pipeline: forge copy → `javac --module-path` → jar into `prod/TARGET/classes/TARGET.jar` → copy web/static assets.
+Pipeline: forge copy → `javac --module-path` → jar into `<stack.root>/<target>/classes/<last-segment>.jar` → copy `web-sources` to `web-classes`, plus static assets. A module with `main` gets `<stack.root>/<target>/_exec.sh`.
 
-Policies: `FORCE_REBUILD`, `LAZY_BUILD`. Circular graphs fail after 8192 steps.
+From Java: `new S8StackBuilder(new S8BuildContext(), BuildPolicy.FORCE, "S8/S8-pkgs-ui-aloe").build()`. Policies: `FORCE`, `LAZY`. Circular graphs fail after 8192 steps.
 
 ## Doc index
 
@@ -160,6 +171,7 @@ Policies: `FORCE_REBUILD`, `LAZY_BUILD`. Circular graphs fail after 8192 steps.
 - https://stack8.tech/docs/api/spaces.html
 - https://stack8.tech/docs/api/repositories.html
 - https://stack8.tech/docs/api/mail.html
+- https://stack8.tech/docs/api/log.html
 - https://stack8.tech/docs/api/annotations.html
 - https://stack8.tech/docs/api/serial.html
 - https://stack8.tech/docs/api/scripts.html
@@ -170,9 +182,10 @@ Policies: `FORCE_REBUILD`, `LAZY_BUILD`. Circular graphs fail after 8192 steps.
 - https://stack8.tech/docs/build/properties.html
 - https://stack8.tech/docs/build/s8-stack-builder.html
 - https://stack8.tech/learn/
+- https://stack8.tech/tech/
 - https://stack8.tech/ecosystem/
 - https://stack8.tech/schema.xsd — XSD for server XML configs (`app-config.xml`)
 
 ## Version
 
-Public current: S8 v1.2.0. Download: https://download.stack8.tech/S8-1.2.0.zip. Domain: stack8.tech. Copyright Pierre Convert / AlphaVentor.
+Public current: S8 v1.2.0. Download: https://download.stack8.tech/S8-1.2.0.zip. Domain: stack8.tech. Copyright Pierre Convert. Contact: pierre.convert@stack8.tech.

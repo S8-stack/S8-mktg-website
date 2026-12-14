@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,8 +32,8 @@
         <article>
 <p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/api/">API</a> / Server</p>
 <h1 class="plain">Server &amp; boot</h1>
-<div class="badge-row"><span class="badge badge-api">com.s8.meta.api.server</span></div>
-<p>An S8 process is a web server plus the boot methods that paint the first screens. The factory builds the server from an XML config path, a boot-layer origin class (used to locate the module), and a parameter setter. Validate that XML against <a href="/schema.xsd"><code>schema.xsd</code></a>.</p>
+<div class="badge-row"><span class="badge badge-api">com.s8.api.server</span></div>
+<p>An S8 process is a web server plus the boot methods that paint the first screens. The factory builds the server from an XML config path and a parameter setter. Validate that XML against <a href="/schema.xsd"><code>schema.xsd</code></a>.</p>
 <h2 id="boot-method">S8BootMethod</h2>
 <p>A functional interface. The constant <code>MAIN_BOOT_PAGE</code> is <code>"/"</code>.</p>
 <dl class="deflist">
@@ -43,27 +43,32 @@
 <h2 id="factory">S8WebServerFactory</h2>
 <p>Created for you as <code>S8.WEB_SERVER_FACTORY</code>.</p>
 <dl class="deflist">
-  <dt>createWebServer(configPathname, bootLayerOrigin, setup)</dt>
-  <dd>Build a server. <code>bootLayerOrigin</code> is typically <code>LaunchServer.class</code>.</dd>
+  <dt>createWebServer(configPathname, setup)</dt>
+  <dd>Build a server. <span class="sig">S8WebServer createWebServer(String configPathname, S8WebServerSetup setup) throws S8BuildException, Exception</span></dd>
 </dl>
+<div class="note"><strong>Changed</strong> The former middle argument, the boot-layer origin class, has been removed. Drop <code>LaunchServer.class</code> from old call sites.</div>
 <h2 id="server">S8WebServer</h2>
 <dl class="deflist">
   <dt>start()</dt>
   <dd>Bind and run. <span class="sig">void start() throws Exception</span></dd>
 </dl>
+<p>To stop a local server from the shell, use <a href="/docs/build/"><code>s8-tools stop</code></a>.</p>
 <h2 id="parameters">Parameters</h2>
-<p><code>S8WebServerParameters.addBootMethod(String path, S8BootMethod method)</code> registers a boot handler. Multiple paths are allowed; <code>/</code> is the home screen.</p>
+<p><code>S8WebServerSetup</code> is a functional interface: <code>run(S8WebServerParameters parameters)</code>. Inside it, <code>addBootMethod(String path, S8BootMethod method)</code> registers a boot handler. Multiple paths are allowed; <code>/</code> is the home screen.</p>
 <h2 id="example">Example</h2>
 <div class="codebox">
   <div class="codebox-bar">
     <span class="filename">LaunchServer.java</span>
     <button class="copy" type="button" data-copy>Copy</button>
   </div>
-  <pre data-lang="java"><code class="lang-java">public class LaunchServer {
+  <pre data-lang="java"><code class="lang-java">import com.s8.api.S8;
+import com.s8.api.server.S8BootMethod;
+import com.s8.api.server.S8WebServer;
+
+public class LaunchServer {
   public static void main(String[] args) throws Exception {
     S8WebServer server = S8.WEB_SERVER_FACTORY.createWebServer(
         "/path/to/app-config.xml",
-        LaunchServer.class,
         params -> params.addBootMethod(S8BootMethod.MAIN_BOOT_PAGE, AppBoot.INSTANCE));
     server.start();
   }
@@ -77,6 +82,6 @@
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

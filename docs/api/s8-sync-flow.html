@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -33,7 +33,7 @@
 <p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/api/">API</a> / S8SyncFlow</p>
 <h1>S8SyncFlow</h1>
 <div class="badge-row">
-  <span class="badge badge-api">com.s8.meta.api.flow</span>
+  <span class="badge badge-api">com.s8.api.flow</span>
   <span class="badge">interface</span>
 </div>
 <p>The main orchestration flow of the S8 stack. A flow lives for one request or one script. Fresh flows are provided continuously by the system.</p>
@@ -55,6 +55,7 @@
   <dt>setMe(user)</dt><dd>Define the flow owner. <span class="sig">void setMe(S8User user)</span></dd>
   <dt>getMySpaceId()</dt><dd>Personal space id of the current user, or <code>null</code>. <span class="sig">default String getMySpaceId()</span></dd>
 </dl>
+<p><code>S8User</code> is two methods: <code>getUsername()</code> and <code>getPersonalSpaceId()</code>.</p>
 <h2 id="gateways">Gateways</h2>
 <dl class="deflist">
   <dt>front()</dt><dd>Web front when present. <span class="sig">S8FrontSession front()</span></dd>
@@ -62,12 +63,19 @@
   <dt>spaces()</dt><dd>Object-graph spaces. <span class="sig">SpacesDB spaces()</span></dd>
   <dt>repositories()</dt><dd>Git-like object repositories. <span class="sig">RepositoriesDB repositories()</span></dd>
   <dt>mail()</dt><dd>Mail manager. <span class="sig">MailManager mail() throws S8FlowException</span></dd>
-  <dt>delegate()</dt><dd>Offload heavy work (profiles FX0–FX7, IO, WEB). <span class="sig">DelegatedRunner delegate()</span></dd>
+  <dt>delegate()</dt><dd>Offload heavy work. <span class="sig">DelegatedRunner delegate()</span></dd>
 </dl>
+<h2 id="delegation">Delegation</h2>
+<p><code>DelegatedRunner</code> runs a block away from the flow, on the resource that fits an <code>S8DelegatedProfile</code>: <code>FX0</code>…<code>FX7</code> by expected duration (under 2 ms up to about an hour), <code>IO_SSD</code>, <code>IO_LOCAL_DISK</code>, <code>IO_DATA_LAKE</code>, <code>FILE_WATCHING</code>, and the two <code>WEB_REQUEST_*</code> profiles.</p>
+<dl class="deflist">
+  <dt>runBlock(profile, block)</dt><dd>Run a block that returns nothing. <span class="sig">&lt;E extends Exception&gt; void runBlock(S8DelegatedProfile, S8DelegatedBlock&lt;E&gt;) throws E, S8FlowException</span></dd>
+  <dt>runFunc(profile, func)</dt><dd>Run a block and get its result back. <span class="sig">&lt;S, E extends Exception&gt; S runFunc(S8DelegatedProfile, S8DelegatedFunc&lt;S&gt;) throws E, S8FlowException</span></dd>
+</dl>
+<p><code>S8TaskProfile</code> is the same <code>FX0</code>…<code>FX7</code> scale with a <code>latency</code> in milliseconds. <a href="/docs/api/spaces.html"><code>SpacesDB.accessSpace</code></a> takes one.</p>
 <h2 id="io">I/O on the flow</h2>
 <dl class="deflist">
-  <dt>sendResponse(request)</dt><dd>Send an external response. <span class="sig">void sendResponse(SendExtResponseS8Request) throws S8FlowException</span></dd>
-  <dt>deliver(load, generator)</dt><dd>Deliver a generated web resource. <span class="sig">void deliver(int load, S8WebResourceGenerator) throws S8FlowException</span></dd>
+  <dt>sendResponse(request)</dt><dd>Send an external response: headers and a text or byte body, composed through <code>ExtResponseBuilder</code>. <span class="sig">void sendResponse(SendExtResponseS8Request) throws S8FlowException</span></dd>
+  <dt>deliver(load, generator)</dt><dd>Deliver a generated web resource (<code>S8WebResource</code>: a MIME type and bytes). <span class="sig">void deliver(int load, S8WebResourceGenerator) throws S8FlowException</span></dd>
   <dt>refresh()</dt><dd>Push the current front delta to the browser. Call after mutating outbound fields. Inbound lambdas call it for you. <span class="sig">void refresh() throws S8FlowException</span></dd>
 </dl>
 <h2 id="example">Example</h2>
@@ -81,6 +89,11 @@ public void boot(S8SyncFlow flow) throws Exception {
   flow.setMe(currentUser);
   HomeScreen screen = new HomeScreen(flow.front());
   screen.vertex.expose(0);
+
+  String report = flow.delegate().runFunc(
+      S8DelegatedProfile.FX3, () -> buildReport());
+  screen.setTitle(report);
+
   flow.refresh();
 }
 </code></pre>
@@ -92,6 +105,6 @@ public void boot(S8SyncFlow flow) throws Exception {
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

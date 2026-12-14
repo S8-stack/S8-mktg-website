@@ -7,4 +7,5 @@
 .settings
 bin
 tools
+.claude
 sources

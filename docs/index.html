@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -45,20 +45,20 @@
 </div>
 <h2 id="how-to-read">How to read these docs</h2>
 <p>These pages are written for humans <em>and</em> for AI coding agents. Signatures, intents, and stub examples sit next to each other on purpose. Agents should start at <a href="/llms.txt"><code>/llms.txt</code></a>.</p>
-<h2 id="three-modules">Three modules describe the whole stack</h2>
+<h2 id="three-parts">Three parts describe the whole stack</h2>
 <ul>
-  <li><a href="/docs/api/"><strong>S8-meta-API</strong></a> — everything you need to code against S8.</li>
-  <li><a href="/docs/modules/"><strong>S8-meta-env</strong></a> — the module overlay (DEV vs PROD, <code>MODULE</code>, web sources).</li>
-  <li><a href="/docs/build/"><strong>S8-meta-build</strong></a> — how <code>build.properties</code> and <code>S8StackBuilder</code> compile the stack.</li>
+  <li><a href="/docs/api/"><strong>S8-API</strong></a> — everything you need to code against S8, in one module: <code>com.s8.api</code>.</li>
+  <li><a href="/docs/modules/"><strong>Modules</strong></a> — <code>com.s8.api.meta</code>: the static <code>MODULE</code> field, web sources, codebase vs stack.</li>
+  <li><a href="/docs/build/"><strong>S8-tools</strong></a> — how <code>build.properties</code> and <code>s8-tools compile</code> publish the stack.</li>
 </ul>
 <h2 id="runtime-shape">Runtime shape</h2>
-<p>A typical process boots an <code>S8WebServer</code>, registers an <code>S8BootMethod</code> on <code>/</code>, and from then on every request is a fresh <a href="/docs/api/s8-sync-flow.html"><code>S8SyncFlow</code></a> running on a virtual thread. The flow is the gateway: <code>front()</code>, <code>tables()</code>, <code>spaces()</code>, <code>repositories()</code>, <code>mail()</code>, <code>delegate()</code>, <code>refresh()</code>.</p>
+<p>A typical process boots an <code>S8WebServer</code>, registers an <code>S8BootMethod</code> on <code>/</code>, and from then on every request is a fresh <a href="/docs/api/s8-sync-flow.html"><code>S8SyncFlow</code></a> running on a virtual thread. The flow is the gateway: <code>front()</code>, <code>tables()</code>, <code>spaces()</code>, <code>repositories()</code>, <code>mail()</code>, <code>delegate()</code>, <code>refresh()</code>. The log is one static away: <a href="/docs/api/log.html"><code>S8.LOG</code></a>.</p>
         </article>
         <nav class="toc" data-toc></nav>
       </div>
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@
   <url><loc>https://stack8.tech/docs/api/spaces.html</loc></url>
   <url><loc>https://stack8.tech/docs/api/repositories.html</loc></url>
   <url><loc>https://stack8.tech/docs/api/mail.html</loc></url>
+  <url><loc>https://stack8.tech/docs/api/log.html</loc></url>
   <url><loc>https://stack8.tech/docs/api/annotations.html</loc></url>
   <url><loc>https://stack8.tech/docs/api/serial.html</loc></url>
   <url><loc>https://stack8.tech/docs/api/scripts.html</loc></url>
@@ -22,7 +23,7 @@
   <url><loc>https://stack8.tech/docs/build/</loc></url>
   <url><loc>https://stack8.tech/docs/build/properties.html</loc></url>
   <url><loc>https://stack8.tech/docs/build/s8-stack-builder.html</loc></url>
-  <url><loc>https://stack8.tech/about/</loc></url>
+  <url><loc>https://stack8.tech/tech/</loc></url>
   <url><loc>https://stack8.tech/community/</loc></url>
   <url><loc>https://stack8.tech/blog/</loc></url>
   <url><loc>https://stack8.tech/security/</loc></url>

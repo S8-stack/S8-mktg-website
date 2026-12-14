@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpacesDB — S8 Docs</title>
-  <meta name="description" content="Spaces are shells for object graphs: logical unit, storage unit, version unit.">
+  <meta name="description" content="Spaces are shells for object graphs: logical unit, storage unit, version unit. Access runs through a handler.">
   <link rel="canonical" href="https://stack8.tech/docs/api/spaces.html">
   <meta property="og:image" content="https://stack8.tech/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,16 +32,27 @@
         <article>
 <p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/api/">API</a> / SpacesDB</p>
 <h1>SpacesDB</h1>
-<div class="badge-row"><span class="badge badge-api">com.s8.meta.api.flow.space</span></div>
-<p>A space is a shell around an object graph: logical unit, synchronization unit, storage unit, version unit, encapsulation. Unpinned leaves are transient; nodes that extend <code>SpaceS8Object</code> are the graph the runtime tracks.</p>
+<div class="badge-row">
+  <span class="badge badge-api">com.s8.api.flow.space</span>
+  <span class="badge">com.s8.api.flow.space.objects</span>
+</div>
+<p>A space is a shell around an object graph: logical unit, synchronization unit, storage unit, version unit, encapsulation. Nodes that extend <code>SpaceS8Object</code> are the graph the runtime tracks.</p>
 <h2 id="methods">Instance methods</h2>
 <dl class="deflist">
-  <dt>createSpace(request)</dt><dd>Create with an id and an exposure array. <span class="sig">CreateSpaceS8Response createSpace(CreateSpaceS8Request)</span></dd>
-  <dt>exposeSpace(request)</dt><dd>Change what a space exposes. <span class="sig">ExposeSpaceS8Response exposeSpace(ExposeSpaceS8Request)</span></dd>
-  <dt>accessSpace(request)</dt><dd>Open a space; on OK, <code>objects</code> is the exposure. <span class="sig">AccessSpaceS8Response accessSpace(AccessSpaceS8Request)</span></dd>
+  <dt>createSpace(request)</dt><dd><code>CreateSpaceS8Request(spaceId, exposure, options)</code>. <span class="sig">CreateSpaceS8Response createSpace(CreateSpaceS8Request)</span></dd>
+  <dt>exposeSpace(request)</dt><dd>Change what a space exposes: <code>ExposeSpaceS8Request(spaceId, exposure, options)</code>. <span class="sig">ExposeSpaceS8Response exposeSpace(ExposeSpaceS8Request)</span></dd>
+  <dt>accessSpace(request)</dt><dd><code>AccessSpaceS8Request(spaceId, taskProfile, handler, options)</code>. <span class="sig">AccessSpaceS8Response accessSpace(AccessSpaceS8Request)</span></dd>
+  <dt>accessSpace(id, taskProfile, handler, options)</dt><dd>Convenience. <span class="sig">default AccessSpaceS8Response accessSpace(String, S8TaskProfile, SpaceS8Handler, long)</span></dd>
+  <dt>accessSpace(id, taskProfile, handler)</dt><dd>Convenience, no option. <span class="sig">default AccessSpaceS8Response accessSpace(String, S8TaskProfile, SpaceS8Handler)</span></dd>
 </dl>
+<h2 id="handler">Access runs through a handler</h2>
+<div class="note"><strong>Changed</strong> <code>accessSpace</code> no longer hands the exposure back in the response. You pass a <code>SpaceS8Handler</code>, and the DB calls it with the space's own objects.</div>
+<p><code>SpaceS8Handler</code> is a functional interface: <code>handle(Object[] objects)</code>. Read and change the objects inside the handler and nowhere else; keep nothing of them afterwards. The <code>S8TaskProfile</code> (<code>FX0</code>…<code>FX7</code>) tells the DB how long the handler is expected to take.</p>
+<h2 id="options-status">Options, status, version</h2>
+<p>Options are a <code>long</code> of bit flags. <code>SpaceS8Options.WRITE_CHANGES_IMMEDIATELY_AFTER</code> writes the changes to disk as soon as the request completes; <code>0L</code> leaves the write to the DB.</p>
+<p>All three responses carry a <code>SpaceS8Status</code> and the <code>version</code> of the space: <code>OK</code>, <code>INVALID_SPACE_ID</code>, <code>SPACE_ID_CONFLICT</code>, <code>SPACE_DOES_NOT_EXIST</code>, <code>DB_NOT_SET_UP</code>, <code>HANDLER_FAILED</code>, <code>INTERNAL_ERROR</code>.</p>
 <h2 id="objects">SpaceS8Object / SpaceS8Vertex</h2>
-<p>Base space object holds <code>S8_vertex</code>. Report field updates with <code>reportFieldUpdate</code> / <code>reportChange(fieldName)</code> so the graph can dirty-track.</p>
+<p>Base space object holds <code>S8_vertex</code>. Report field updates with <code>reportFieldUpdate(fieldName)</code> or <code>reportFieldUpdates(fieldNames…)</code> so the graph can dirty-track. Declare the classes on the module with <a href="/docs/modules/s8-module.html"><code>addSpaceClasses</code></a>.</p>
 <h2 id="example">Example</h2>
 <div class="codebox">
   <div class="codebox-bar">
@@ -49,12 +60,21 @@
     <button class="copy" type="button" data-copy>Copy</button>
   </div>
   <pre data-lang="java"><code class="lang-java">SpacesDB spaces = flow.spaces();
-spaces.createSpace(new CreateSpaceS8Request(
-    "space/ada", new SpaceS8Object[]{ root }));
-AccessSpaceS8Response res =
-    spaces.accessSpace(new AccessSpaceS8Request("space/ada", true));
-if (res.status == AccessSpaceS8Response.Status.OK) {
-  Object[] exposed = res.objects;
+
+CreateSpaceS8Response created = spaces.createSpace(new CreateSpaceS8Request(
+    "space/ada",
+    new SpaceS8Object[]{ root },
+    SpaceS8Options.WRITE_CHANGES_IMMEDIATELY_AFTER));
+
+AccessSpaceS8Response res = spaces.accessSpace(
+    "space/ada", S8TaskProfile.FX0, objects -> {
+      Workspace workspace = (Workspace) objects[0];
+      workspace.title = "Renamed";
+      workspace.reportFieldUpdate("title");
+    }, SpaceS8Options.WRITE_CHANGES_IMMEDIATELY_AFTER);
+
+if (res.status == SpaceS8Status.OK) {
+  long version = res.version;
 }
 </code></pre>
 </div>
@@ -65,6 +85,6 @@ if (res.status == AccessSpaceS8Response.Status.OK) {
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

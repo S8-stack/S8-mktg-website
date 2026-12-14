@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tech — S8</title>
+  <meta name="description" content="The key technical advances of the S8 stack: the Bohr binary model, the Neon remote front, self-versioning databases, virtual threads, an in-house HTTP/2 server, and zero third-party dependencies.">
+  <link rel="canonical" href="https://stack8.tech/tech/">
+  <meta property="og:image" content="https://stack8.tech/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="S8">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="S8 — Build the entire product in Java">
+  <meta name="twitter:description" content="The unified JAVA stack. Server, front, databases, and orchestration — already assembled.">
+  <meta name="twitter:image" content="https://stack8.tech/og.jpg">
+  <meta name="twitter:image:alt" content="S8">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main id="content">
+    <div class="page-hero">
+      <div class="wrap">
+        <h1>Tech</h1>
+        <p>What is inside S8, and why it is built this way. Built by project developers for project developers.</p>
+      </div>
+    </div>
+    <section class="tech-gallery">
+      <div class="wrap">
+        <h2>Twelve things the stack does differently</h2>
+        <p class="section-lead">Most modules are named after an element. Each one below is written in JAVA core, in this stack, for this stack.</p>
+        <div class="tech-deck-frame">
+        <div class="tech-deck">
+          <article class="square-grid-card" theme="dark" size="big" style="--accent: #ffd166">
+            <img src="/assets/cards/core-bohr/background.jpg" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Bohr protocol</div>
+              <h3>One binary language, everywhere</h3>
+              <p>Bohr is the typed binary model every part of S8 speaks: the front, the tables, the spaces, the repositories. Objects travel as deltas — create, update, expose, remove — and types and fields are declared lazily, just before their first use. No JSON mapping layer, no ORM, no REST contract to keep honest.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-bohr-protocol</span><span class="tech-chip">S8-base-io-bytes</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="wide" style="--accent: #ff7ac8">
+            <img src="/assets/cards/core-bohr-neon/background.jpg" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Neon</div>
+              <h3>The browser as a remote screen</h3>
+              <p>Build UI objects in Java; Neon mirrors each one as a JavaScript twin. Only the fields that changed cross the wire, in versioned jumps the browser applies strictly in order.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-bohr-io-neon</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="std" style="--accent: #f2b28c">
+            <img src="/assets/cards/core-web-xenon/background.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Xenon</div>
+              <h3>Virtual threads, plain Java</h3>
+              <p>Each request runs its flow on a virtual thread. Database calls simply block: no callbacks, no reactive chains.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-web-xenon</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="tall" style="--accent: #8fd3ff">
+            <img src="/assets/cards/core-bohr/background-3.jpg" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Helium</div>
+              <h3>HTTP/2, written from scratch</h3>
+              <p>A NIO reactor built for throughput: TLS 1.3 with ALPN, every HTTP/2 frame type, flow control per stream and per connection, HPACK with Huffman coding. No Netty and no Jetty underneath.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-web-helium</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="wide" style="--accent: #9d8cff">
+            <img src="/assets/cards/core-bohr-neodymium/background.jpg" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Platinum · Neodymium</div>
+              <h3>A database that versions itself</h3>
+              <p>Every commit of an object graph becomes a new version, stamped with its author, comment and time. Clone any past version or fork a branch from it: git semantics, for plain Java objects.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-db-platinum</span><span class="tech-chip">S8-bohr-io-neodymium</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="std" style="--accent: #ff9ec4">
+            <img src="/assets/cards/core-arch-silicon/background.jpg" alt="" width="512" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Silicon</div>
+              <h3>An engine that knows task weight</h3>
+              <p>Every task declares a latency profile, from FX0 (2 ms) to FX7 (about an hour), and the engine routes it to the right workers.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-arch-silicon</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="tall" style="--accent: #f0c060">
+            <img src="/assets/cards/core-bohr-beryllium/Beryllium-macro-element-view-award-winning.webp" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Tellurium · Beryllium</div>
+              <h3>Flash tables of typed rows</h3>
+              <p>Annotate a class, put a row, get it back by key, or select with a plain Java filter. Each write is diffed field by field and stored as a delta; reads hand you a copy, never the stored row.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-db-tellurium</span><span class="tech-chip">S8-bohr-io-beryllium</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="std" style="--accent: #c9d2dc">
+            <img src="/assets/cards/core-bohr-lithium/background.jpg" alt="" width="512" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Cobalt · Lithium</div>
+              <h3>One graph per project</h3>
+              <p>A space keeps a project, a workspace or a document together as one object graph: stored, synced and versioned as a unit.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-db-cobalt</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="wide" style="--accent: #d58cff">
+            <img src="/assets/cards/core-web-carbon/background.jpg" alt="" width="1024" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Carbon</div>
+              <h3>Web assets, served from memory</h3>
+              <p>Scripts and styles are held in memory, bundled, cut into fragments, and cached by module grade: thirty days in production, no cache while you develop.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-core-web-carbon</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="std" style="--accent: #6fd6e8">
+            <img src="/assets/cards/core-io-xml/background.jpg" alt="" width="512" height="512" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">XML</div>
+              <h3>Typed XML, schema included</h3>
+              <p>Configs bind to annotated Java types through an in-house parser. The XSD is generated from the same annotations.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-base-io-XML</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="std" style="--accent: #ffb86b">
+            <img src="/assets/cards/core/json-background.jpg" alt="" width="256" height="256" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">Aluminium</div>
+              <h3>A log that never blocks</h3>
+              <p>S8.LOG writes JSON lines from a single writer thread. Under pressure it drops and counts rather than stall a request.</p>
+              <div class="tech-chips"><span class="tech-chip">S8-meta-aluminium</span></div>
+            </div>
+          </article>
+          <article class="square-grid-card" theme="dark" size="std" style="--accent: #b8ff7a">
+            <img src="/assets/cards/core-bohr/background-2.jpg" alt="" width="1024" height="1024" loading="lazy" decoding="async">
+            <div class="square-grid-card-content">
+              <div class="tech-kicker">The whole stack</div>
+              <h3>Zero third‑party dependencies</h3>
+              <p>Every module requires the JDK and other S8 modules, nothing else. HTTP/2, SMTP, XML and JSON are written in-house.</p>
+              <div class="tech-chips"><span class="tech-chip">JDK only</span></div>
+            </div>
+          </article>
+        </div>
+        </div>
+      </div>
+    </section>
+    <article class="wrap prose">
+      <h2>Why S8 exists</h2>
+      <p>Serious products keep paying the same tax: a web server here, a front framework there, a database product, an orchestration layer, and a small embassy of glue between them. S8 takes the opposite bet. The stack is unified. The key features are already supplied, tightly assembled, in JAVA.</p>
+      <p>Think of it as Spring Boot, four steps ahead — not because it has more annotations, but because the front, the databases, and the runtime are in the same process and the same API.</p>
+
+      <h2>Mission</h2>
+      <p>Collapse the distance between an idea and a running product. Make projects that once looked financially out of reach possible for a small, sharp team.</p>
+
+      <h2 id="simple">Simple</h2>
+      <p class="principle-sub">Less is More</p>
+      <p>JAVA Core to code the entire app (back, front, db). A unified API to code and deploy. Launched in no time</p>
+
+      <h2 id="secure">Secure</h2>
+      <p class="principle-sub">Paranoid mode enabled</p>
+      <p>Zero dependencies means bullet-proof defense against vicious open source vulnerabilities insertion in foundations libraries. And the basics: encryption...</p>
+
+      <h2 id="small">Small</h2>
+      <p class="principle-sub">Small-Surface API</p>
+      <p>The number of things you need to know to start coding on the S8 Stack is astonishingly low! Even if you start a top tier complexity project. So you can build features instead of doing IT stuff</p>
+
+      <h2 id="synced">Synced</h2>
+      <p class="principle-sub">High concurrency architecture</p>
+      <p>Because scaling to high volume requires to think asynchronous since day 1, we have done it for you under the hood (you don't even have to know what a light thread is).</p>
+
+      <h2 id="storage">Storage</h2>
+      <p class="principle-sub">Embedded DB and caching</p>
+      <p>Annotated your objects and we provide under the hood the most efficient caching and databases accesses.</p>
+
+      <h2 id="structured">Structured</h2>
+      <p class="principle-sub">Graph DB, native version</p>
+      <p>Handle large objects in db with arbitrary graph shapes. Attach resources directly to objects, leveraging S8 full binary architecture. Go back in time on natively versioned data.</p>
+
+      <h2 id="screen">Screen</h2>
+      <p class="principle-sub">Your front as a remote screen</p>
+      <p>Handle directly your front components from the back. Use standards to create new ones with extension mechanisms.</p>
+
+      <h2 id="scalable">Scalable</h2>
+      <p class="principle-sub">Lake of nodes</p>
+      <p>Use cluster of S8 instances to achieve resilience, load balancing and back-up at arbitrary level.</p>
+
+      <h2>The author</h2>
+      <p>S8 is designed and written by Pierre Convert. Small on purpose: the product has to be usable by a single-person orchestra, so whoever builds it should know what that feels like.</p>
+      <p>Contact: <a href="mailto:pierre.convert@stack8.tech">pierre.convert@stack8.tech</a></p>
+
+      <h2>Trademark &amp; license</h2>
+      <p>S8 sources and this website carry copyright Pierre Convert. All rights reserved unless a module LICENSE says otherwise. The name S8 / Stack8 identifies the stack. The site is published at <a href="https://stack8.tech">stack8.tech</a>.</p>
+    </article>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/assets/js/site.js?v=20"></script>
+</body>
+</html>

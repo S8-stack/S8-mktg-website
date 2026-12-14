@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>S8Module — S8 Docs</title>
-  <meta name="description" content="Runtime façade for an S8 module: target, mode, web sources, codebase.">
+  <meta name="description" content="Runtime façade for an S8 module: target, web sources, assets, codebase, grade.">
   <link rel="canonical" href="https://stack8.tech/docs/modules/s8-module.html">
   <meta property="og:image" content="https://stack8.tech/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,19 +32,32 @@
         <article>
 <p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/modules/">Modules</a> / S8Module</p>
 <h1>S8Module</h1>
-<div class="badge-row"><span class="badge badge-api">com.s8.meta.env.modular.S8Module</span></div>
-<p>Runtime façade. Constructed once as a static <code>MODULE</code> field on the module's root class. The constructor runs an <code>S8ModuleParamsSetter</code> so you can declare web sources, static assets, and Bohr type registries.</p>
-<h2 id="constructor">Constructor</h2>
+<div class="badge-row">
+  <span class="badge badge-api">com.s8.api.meta.S8Module</span>
+  <span class="badge">interface</span>
+</div>
+<p>Runtime façade of a module. It is now an interface of the API: you no longer call a constructor, you ask <code>S8.MODULE_FACTORY</code> for it, once, as a static <code>MODULE</code> field on the module's root class. The factory runs an <code>S8ModuleParamsSetter</code> so you can declare web sources, assets, and the classes your databases store.</p>
+<h2 id="factory">S8ModuleFactory</h2>
 <dl class="deflist">
-  <dt>S8Module(target, rootClass, setter)</dt>
-  <dd><code>target</code> is the folder name under the stack root, e.g. <code>"S8-pkgs-ui-carbide"</code>.</dd>
+  <dt>create(target, rootClass, setter)</dt>
+  <dd><code>target</code> is the module path under the root, e.g. <code>"S8/S8-pkgs-ui-carbide"</code>. <span class="sig">S8Module create(String target, Class&lt;?&gt; rootClass, S8ModuleParamsSetter setter)</span></dd>
 </dl>
 <h2 id="parameters">S8ModuleParameters</h2>
 <dl class="deflist">
-  <dt>setVersion</dt><dd>Module version string.</dd>
   <dt>declareWebSources()</dt><dd>Enable <code>web-sources</code> / <code>web-classes</code> resolution.</dd>
-  <dt>setWebAssets / setSvcAssets</dt><dd>Asset roots.</dd>
-  <dt>addRowClasses / addSpaceClasses / addRepoClasses</dt><dd>Populate <code>S8Codebase</code> for Bohr DB.</dd>
+  <dt>setWebAssets(rootPathname) / setSvcAssets() / setSvcAssets(localPathname)</dt><dd>Asset roots.</dd>
+  <dt>showWebSourcesLoading() / showWebAssetsLoading()</dt><dd>Print what is loaded at boot.</dd>
+  <dt>addRowClasses / addSpaceClasses / addRepoClasses</dt><dd>Populate the <code>S8Codebase</code> with the <code>RowS8Object</code>, <code>SpaceS8Object</code>, and <code>RepoS8Object</code> classes of the module. Each has a single-class form: <code>addRowClass</code>, <code>addSpaceClass</code>, <code>addRepoClass</code>.</dd>
+</dl>
+<h2 id="methods">Instance methods</h2>
+<dl class="deflist">
+  <dt>getTarget()</dt><dd>The name used for pathnames and jar naming.</dd>
+  <dt>getStackPath()</dt><dd>Where the module lives on disk.</dd>
+  <dt>hasWebSources() / getWebSources()</dt><dd><code>S8WebSources</code>: the local path, <code>web-sources</code> in the codebase and <code>web-classes</code> in the stack.</dd>
+  <dt>hasWebAssets() / getWebAssets()</dt><dd><code>S8WebAssets</code>: the local path of the web assets.</dd>
+  <dt>hasStaticAssets() / getStaticAssetsLocalPath()</dt><dd>Static assets, <code>static-assets</code> by default.</dd>
+  <dt>getCodebase()</dt><dd>The declared row, space, and repo classes.</dd>
+  <dt>getGrade()</dt><dd><code>S8Grade</code>: <code>DEVELOPMENT</code> (no caching), <code>TESTING</code>, <code>PRODUCTION</code>, <code>LEGACY</code>, or <code>UNKNOWN</code>.</dd>
 </dl>
 <h2 id="example">Example</h2>
 <div class="codebox">
@@ -53,8 +66,8 @@
     <button class="copy" type="button" data-copy>Copy</button>
   </div>
   <pre data-lang="java"><code class="lang-java">public class S8PkgsUiCarbide {
-  public final static S8Module MODULE = new S8Module(
-      "S8-pkgs-ui-carbide",
+  public final static S8Module MODULE = S8.MODULE_FACTORY.create(
+      "S8/S8-pkgs-ui-carbide",
       S8PkgsUiCarbide.class,
       params -> {
         params.declareWebSources();
@@ -70,18 +83,17 @@
   <pre data-lang="java"><code class="lang-java">@S8ModuleDescriptor(def = S8PkgsUiCarbide.class)
 module com.s8.pkgs.ui.carbide {
   exports com.s8.pkgs.ui.carbide;
-  requires transitive com.s8.meta.env;
-  requires transitive com.s8.meta.api;
+  requires transitive com.s8.api;
 }
 </code></pre>
 </div>
-<div class="intent"><strong>Intent</strong> The Java module and the S8 module are cousins. JPMS exports types; <code>S8Module</code> knows where the files live on disk in DEV and PROD.</div>
+<div class="intent"><strong>Intent</strong> The Java module and the S8 module are cousins. JPMS exports types; <code>S8Module</code> knows where the files live on disk in the codebase and in the stack.</div>
         </article>
         <nav class="toc" data-toc></nav>
       </div>
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

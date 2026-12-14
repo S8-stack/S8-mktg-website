@@ -2,12 +2,15 @@
   const VERSION = "v1.2.0";
 
   const NAV = [
-    { href: "/about/", label: "About" },
+    { href: "/", label: "Home" },
+    { href: "/tech/", label: "Tech" },
     { href: "/download/", label: "Download" },
     { href: "/docs/", label: "Docs" },
     { href: "/learn/", label: "Learn" },
     { href: "/blog/", label: "Blog" },
   ];
+
+  const NAV_EXTRA = [{ href: "/community/", label: "Community" }];
 
   const DOCS = [
     {
@@ -30,6 +33,7 @@
         { href: "/docs/api/spaces.html", label: "SpacesDB" },
         { href: "/docs/api/repositories.html", label: "RepositoriesDB" },
         { href: "/docs/api/mail.html", label: "Mail" },
+        { href: "/docs/api/log.html", label: "Log" },
         { href: "/docs/api/annotations.html", label: "Annotations" },
         { href: "/docs/api/serial.html", label: "Serial & bytes" },
         { href: "/docs/api/scripts.html", label: "Scripts" },
@@ -40,7 +44,7 @@
       items: [
         { href: "/docs/modules/", label: "Module system" },
         { href: "/docs/modules/s8-module.html", label: "S8Module" },
-        { href: "/docs/modules/s8-env.html", label: "S8Env & modes" },
+        { href: "/docs/modules/s8-env.html", label: "Environment & modes" },
       ],
     },
     {
@@ -98,7 +102,14 @@
 
   function headerHTML() {
     const links = NAV.map(
-      (n) => `<a href="${n.href}" class="${isSection(n.href) ? "is-active" : ""}">${n.label}</a>`
+      (n) => `<a href="${n.href}"${isSection(n.href) ? ' class="is-active" aria-current="page"' : ""}>${n.label}</a>`
+    ).join("");
+    const extras = NAV_EXTRA.map(
+      (n) => `<a href="${n.href}"${isSection(n.href) ? ' class="is-active" aria-current="page"' : ""}>${n.label}</a>`
+    ).join("");
+    // the same links again, for the single-column menu of narrow screens
+    const extrasInMenu = NAV_EXTRA.map(
+      (n) => `<a href="${n.href}" class="nav-more${isSection(n.href) ? " is-active" : ""}"${isSection(n.href) ? ' aria-current="page"' : ""}>${n.label}</a>`
     ).join("");
     return `
       <a class="skip" href="#content">Skip to content</a>
@@ -107,11 +118,8 @@
           <a class="brand" href="/">
             <img src="/assets/brand/s8-logo.png" width="44" height="44" alt="S8">
           </a>
-          <nav class="nav" data-nav>${links}</nav>
-          <div class="nav-extra" data-nav-extra>
-            <a href="/community/">Community</a>
-            <a href="https://github.com/S8-stack" rel="noopener">GitHub</a>
-          </div>
+          <nav class="nav" data-nav>${links}${extrasInMenu}</nav>
+          <div class="nav-extra" data-nav-extra>${extras}</div>
           <button class="menu-btn" type="button" aria-label="Open menu" data-menu><span></span></button>
         </div>
       </header>`;
@@ -138,9 +146,9 @@
             </ul>
           </div>
           <div>
-            <h3>About</h3>
+            <h3>The stack</h3>
             <ul>
-              <li><a href="/about/">About S8</a></li>
+              <li><a href="/tech/">Tech</a></li>
               <li><a href="/community/">Community</a></li>
               <li><a href="/blog/">Blog</a></li>
               <li><a href="/security/">Security</a></li>
@@ -151,13 +159,12 @@
             <ul>
               <li><a href="/llms.txt">llms.txt</a></li>
               <li><a href="/ecosystem/">Ecosystem</a></li>
-              <li><a href="https://github.com/S8-stack" rel="noopener">GitHub</a></li>
-              <li><a href="mailto:contact@alphaventor.com">Contact</a></li>
+              <li><a href="mailto:pierre.convert@stack8.tech">Contact</a></li>
             </ul>
           </div>
         </div>
         <div class="wrap legal">
-          Copyright © ${new Date().getFullYear()} Pierre Convert / AlphaVentor. All rights reserved.
+          Copyright © ${new Date().getFullYear()} Pierre Convert. All rights reserved.
           S8 and Stack8 are used to identify the S8 stack. Domain <a href="https://stack8.tech">stack8.tech</a>.
         </div>
       </footer>`;
@@ -247,12 +254,10 @@
     if (footerHost) footerHost.outerHTML = footerHTML();
 
     const nav = document.querySelector("[data-nav]");
-    const extra = document.querySelector("[data-nav-extra]");
     const btn = document.querySelector("[data-menu]");
     if (btn) {
       btn.addEventListener("click", () => {
         nav.classList.toggle("is-open");
-        extra.classList.toggle("is-open");
       });
     }
 

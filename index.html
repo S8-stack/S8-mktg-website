@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=21">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -55,12 +55,12 @@
       <div class="wrap">
         <div class="hero-title">
           <img class="hero-logo" src="/assets/brand/s8-logo-2048.png" width="220" height="220" alt="S8">
-          <h1>The AI-ready stack, for ambitious vibe-coded projects</h1>
+          <h1>The AI-ready stack, for ambitious AI‑turbocharged projects</h1>
         </div>
         <p class="lead">
           S8 is a free, unified JAVA runtime and application stack.
           It lets a small team create servers, rich fronts, embedded databases,
-          and the orchestration that binds them — without assembling a zoo of frameworks.
+          and the orchestration that binds them — without drowning in a swamp of frameworks.
         </p>
         <p class="mission">
           <strong>Mission.</strong>
@@ -102,15 +102,14 @@
           <button class="copy" type="button" data-copy>Copy</button>
         </div>
         <pre data-panel="server" data-lang="java"><code class="lang-java">// LaunchServer.java
-import com.s8.meta.api.S8;
-import com.s8.meta.api.server.S8BootMethod;
-import com.s8.meta.api.server.S8WebServer;
+import com.s8.api.S8;
+import com.s8.api.server.S8BootMethod;
+import com.s8.api.server.S8WebServer;
 
 public class LaunchServer {
   public static void main(String[] args) throws Exception {
     S8WebServer server = S8.WEB_SERVER_FACTORY.createWebServer(
         "/path/to/app-config.xml",
-        LaunchServer.class,
         params -> params.addBootMethod(
             S8BootMethod.MAIN_BOOT_PAGE, AppBoot.INSTANCE));
     server.start();
@@ -120,11 +119,10 @@ public class LaunchServer {
 // run on the S8 module path
 </code></pre>
         <pre data-panel="front" hidden data-lang="java"><code class="lang-java">// AppBoot.java — the front is a remote screen
-import com.s8.meta.api.annotations.S8ObjectType;
-import com.s8.meta.api.flow.S8SyncFlow;
-import com.s8.meta.api.front.S8FrontObject;
-import com.s8.meta.api.front.S8FrontSession;
-import com.s8.meta.api.server.S8BootMethod;
+import com.s8.api.flow.S8SyncFlow;
+import com.s8.api.front.S8FrontObject;
+import com.s8.api.front.S8FrontSession;
+import com.s8.api.server.S8BootMethod;
 
 public final class AppBoot implements S8BootMethod {
   static final AppBoot INSTANCE = new AppBoot();
@@ -139,10 +137,10 @@ public final class AppBoot implements S8BootMethod {
   }
 }
 
-@S8ObjectType(name = "app.HomeScreen")
+// mirrored in the browser by /my-app/HomeScreen.js
 class HomeScreen extends S8FrontObject {
   HomeScreen(S8FrontSession front) {
-    super(front, "app.HomeScreen");
+    super(front, "/my-app/HomeScreen");
   }
   void setTitle(String title) {
     vertex.outbound().setStringUTF8Field("title", title);
@@ -164,17 +162,26 @@ row.email = "ada@stack8.tech";
 db.putRow(new PutRowS8Request("users", row, true, true));
 
 GetRowS8Response got = db.getRow("users", "u-42");
+if (got.status == TableS8Status.OK) {
+  UserRow user = (UserRow) got.record;
+}
 </code></pre>
         <pre data-panel="spaces" hidden data-lang="java"><code class="lang-java">// Spaces hold object graphs — logical, stored, versioned
 SpacesDB spaces = flow.spaces();
 spaces.createSpace(new CreateSpaceS8Request(
-    "space/ada", new SpaceS8Object[]{ root }));
+    "space/ada", new SpaceS8Object[]{ root },
+    SpaceS8Options.WRITE_CHANGES_IMMEDIATELY_AFTER));
 
-AccessSpaceS8Response res =
-    spaces.accessSpace(new AccessSpaceS8Request("space/ada", true));
+// the DB hands the space's own objects to your handler
+AccessSpaceS8Response res = spaces.accessSpace(
+    "space/ada", S8TaskProfile.FX0, objects -> {
+      Workspace workspace = (Workspace) objects[0];
+      workspace.title = "Renamed";
+      workspace.reportFieldUpdate("title");
+    });
 
-if (res.status == AccessSpaceS8Response.Status.OK) {
-  Object[] exposed = res.objects;
+if (res.status == SpaceS8Status.OK) {
+  long version = res.version;
 }
 
 flow.refresh();
@@ -182,14 +189,15 @@ flow.refresh();
         <pre data-panel="build" hidden data-lang="properties"><code class="lang-properties"># build.properties — identity of an S8 module
 module.java = com.s8.pkgs.ui.aloe
 
-# dependencies are target folder names under the stack root
+# dependencies are target names under the root
 dependencies = \
-  S8-meta-env, \
-  S8-meta-API, \
-  S8-pkgs-ui-carbide
+  S8/S8-API, \
+  S8/S8-pkgs-ui-carbide
 
-target = S8-pkgs-ui-aloe
+target = S8/S8-pkgs-ui-aloe
 main = com.s8.pkgs.ui.aloe.LaunchServer
+
+# then: s8-tools compile S8/S8-pkgs-ui-aloe
 </code></pre>
       </div>
     </div>
@@ -210,7 +218,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>imple</h3>
               <h4>Less is More</h4>
               <p>JAVA Core to code the entire app — back, front, and db.</p>
-              <a class="square-grid-card-link" href="/about/#simple">
+              <a class="square-grid-card-link" href="/tech/#simple">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -222,7 +230,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>ecure</h3>
               <h4>Paranoid mode enabled</h4>
               <p>Zero dependencies, so nothing extra sits in the foundation.</p>
-              <a class="square-grid-card-link" href="/about/#secure">
+              <a class="square-grid-card-link" href="/tech/#secure">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -234,7 +242,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>mall</h3>
               <h4>Small-Surface API</h4>
               <p>Astonishingly little to learn, even on a hard project.</p>
-              <a class="square-grid-card-link" href="/about/#small">
+              <a class="square-grid-card-link" href="/tech/#small">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -246,7 +254,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>ynced</h3>
               <h4>High concurrency architecture</h4>
               <p>Async from day one — you never meet a light thread.</p>
-              <a class="square-grid-card-link" href="/about/#synced">
+              <a class="square-grid-card-link" href="/tech/#synced">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -258,7 +266,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>torage</h3>
               <h4>Embedded DB and caching</h4>
               <p>Annotate your objects; caching and DB access come with them.</p>
-              <a class="square-grid-card-link" href="/about/#storage">
+              <a class="square-grid-card-link" href="/tech/#storage">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -270,7 +278,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>tructured</h3>
               <h4>Graph DB, native version</h4>
               <p>Graph-shaped objects, attached resources, native versions.</p>
-              <a class="square-grid-card-link" href="/about/#structured">
+              <a class="square-grid-card-link" href="/tech/#structured">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -282,7 +290,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>creen</h3>
               <h4>Your front as a remote screen</h4>
               <p>Drive front components from the back; extend them with standards.</p>
-              <a class="square-grid-card-link" href="/about/#screen">
+              <a class="square-grid-card-link" href="/tech/#screen">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -294,7 +302,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
               <h3><span class="s-hl">S</span>calable</h3>
               <h4>Lake of nodes</h4>
               <p>Cluster S8 instances for resilience, load balancing, and backup.</p>
-              <a class="square-grid-card-link" href="/about/#scalable">
+              <a class="square-grid-card-link" href="/tech/#scalable">
                 <span class="square-grid-card-link-pic" aria-hidden="true"><svg viewBox="0 0 32 32" width="18" height="18"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="14.5"></circle><path d="M9.5 16h13"></path><path d="M18.5 21 23.5 16 18.5 11"></path></g></svg></span>
                 <span class="square-grid-card-link-text">Learn more...</span>
               </a>
@@ -312,7 +320,7 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
           <article>
             <div class="step-n">1</div>
             <h3>Install the stack</h3>
-            <p>Download v1.2.0 and point <code>/etc/s8-conf.properties</code> at your JAVA_HOME and stack roots.</p>
+            <p>Download v1.2.0 and point <code>/etc/s8-conf.properties</code> at your JAVA_HOME, codebase root, and stack root.</p>
             <p><a href="/download/">Download S8 →</a></p>
           </article>
           <article>
@@ -335,27 +343,27 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
       <div class="wrap">
         <h2>Documentation for humans and AI</h2>
         <p class="section-lead">
-          A new stack needs a strong doc. The S8 API is condensed in <code>S8-meta-API</code>.
-          The module overlay lives in <code>S8-meta-env</code>. The builder is <code>S8-meta-build</code>.
+          A new stack needs a strong doc. The S8 API is condensed in one module, <code>S8-API</code>.
+          Modules are declared through <code>com.s8.api.meta</code>. The builder is <code>s8-tools</code>.
           Pages are written for people; <a href="/llms.txt">llms.txt</a> is written for agents.
         </p>
         <div class="grid-3">
           <article class="card">
             <div class="kicker">API</div>
             <h3>Code against S8</h3>
-            <p>MDN-style reference for the flow, the front, tables, spaces, repositories, mail, and annotations.</p>
+            <p>MDN-style reference for the flow, the front, tables, spaces, repositories, mail, the log, and annotations.</p>
             <p><a href="/docs/api/">Open the API →</a></p>
           </article>
           <article class="card">
             <div class="kicker">Modules</div>
-            <h3>The overlay</h3>
-            <p>How sibling modules under a stack root resolve DEV vs PROD, web sources, and the static <code>MODULE</code> field.</p>
+            <h3>Codebase and stack</h3>
+            <p>How sibling modules resolve the codebase tree vs the published stack, web sources, and the static <code>MODULE</code> field.</p>
             <p><a href="/docs/modules/">Module system →</a></p>
           </article>
           <article class="card">
             <div class="kicker">Build</div>
             <h3>build.properties</h3>
-            <p>How <code>S8StackBuilder</code> walks the DAG, compiles with <code>javac --module-path</code>, and jars into prod.</p>
+            <p>How <code>s8-tools compile</code> walks the DAG, compiles with <code>javac --module-path</code>, and jars into the stack.</p>
             <p><a href="/docs/build/">Build system →</a></p>
           </article>
         </div>
@@ -364,6 +372,6 @@ main = com.s8.pkgs.ui.aloe.LaunchServer
   </main>
 
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

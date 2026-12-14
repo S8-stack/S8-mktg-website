@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log — S8 Docs</title>
+  <meta name="description" content="S8Log is the stack log, reached as S8.LOG: one record call, eight entry natures.">
+  <link rel="canonical" href="https://stack8.tech/docs/api/log.html">
+  <meta property="og:image" content="https://stack8.tech/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="S8">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="S8 — Build the entire product in Java">
+  <meta name="twitter:description" content="The unified JAVA stack. Server, front, databases, and orchestration — already assembled.">
+  <meta name="twitter:image" content="https://stack8.tech/og.jpg">
+  <meta name="twitter:image:alt" content="S8">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
+</head>
+<body>
+  <div id="site-header"></div>
+  <div class="docs-shell">
+    <aside class="docs-nav" data-docs-nav></aside>
+    <div class="docs-main" id="content">
+      <div class="docs-wide">
+        <article>
+<p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/api/">API</a> / Log</p>
+<h1 class="plain">Log</h1>
+<div class="badge-row">
+  <span class="badge badge-api">com.s8.api.log</span>
+  <span class="badge">S8.LOG</span>
+</div>
+<p>The stack has one log, loaded through <code>ServiceLoader</code> and reached as the static <a href="/docs/api/s8.html"><code>S8.LOG</code></a>. Application code and the stack itself write to the same place.</p>
+<h2 id="record">S8Log</h2>
+<dl class="deflist">
+  <dt>record(nature, issuer, user, event, messages…)</dt>
+  <dd>Record an entry, with zero or more message lines. <span class="sig">void record(S8LogEntryNature nature, Class&lt;?&gt; issuer, S8User user, String event, String... messages)</span></dd>
+  <dt>record(nature, issuer, user, event, messages)</dt>
+  <dd>Same, with a list. <span class="sig">void record(S8LogEntryNature, Class&lt;?&gt;, S8User, String, List&lt;String&gt;)</span></dd>
+  <dt>record(nature, issuer, user, event)</dt>
+  <dd>No message. <span class="sig">void record(S8LogEntryNature, Class&lt;?&gt;, S8User, String)</span></dd>
+  <dt>format(exception) / format(error)</dt>
+  <dd>Turn an <code>Exception</code> or an <code>Error</code> into a readable message, stack trace included. <span class="sig">String format(Exception exception)</span></dd>
+</dl>
+<h2 id="arguments">Arguments</h2>
+<table class="params">
+  <thead><tr><th>Argument</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>nature</code></td><td>The kind of entry. A <code>null</code> nature silently discards the record.</td></tr>
+    <tr><td><code>issuer</code></td><td>The class that fires the record, so a log line traces back to the code. Avoid <code>null</code>.</td></tr>
+    <tr><td><code>user</code></td><td>The user who ultimately triggered the event. <code>null</code> is fine.</td></tr>
+    <tr><td><code>event</code></td><td>A brief description of what happened.</td></tr>
+    <tr><td><code>messages</code></td><td>Extra lines, displayed with line breaks in between.</td></tr>
+  </tbody>
+</table>
+<h2 id="natures">S8LogEntryNature</h2>
+<table class="params">
+  <thead><tr><th>Nature</th><th>Use it for</th></tr></thead>
+  <tbody>
+    <tr><td><code>TRACE</code></td><td>Very detailed internal steps.</td></tr>
+    <tr><td><code>DEBUG</code></td><td>Information for developers.</td></tr>
+    <tr><td><code>INFO</code></td><td>Normal progress.</td></tr>
+    <tr><td><code>SUCCESS</code></td><td>A step that completed.</td></tr>
+    <tr><td><code>WARNING</code></td><td>A problem the run recovered from.</td></tr>
+    <tr><td><code>EXCEPTION</code></td><td>A step that failed.</td></tr>
+    <tr><td><code>ERROR</code></td><td>A hard fail.</td></tr>
+    <tr><td><code>FATAL</code></td><td>The run stopped.</td></tr>
+  </tbody>
+</table>
+<h2 id="where">Where it goes</h2>
+<p>The log directory is the <code>log.path</code> key of <a href="/docs/modules/s8-env.html"><code>/etc/s8-conf.properties</code></a>. It defaults to <code>~/logs</code>.</p>
+<h2 id="example">Example</h2>
+<div class="codebox">
+  <div class="codebox-bar">
+    <span class="filename">log.java</span>
+    <button class="copy" type="button" data-copy>Copy</button>
+  </div>
+  <pre data-lang="java"><code class="lang-java">S8.LOG.record(S8LogEntryNature.INFO, getClass(), flow.getMe(), "project opened");
+
+try {
+  importFile(path);
+}
+catch (IOException exception) {
+  S8.LOG.record(S8LogEntryNature.EXCEPTION, getClass(), flow.getMe(),
+      exception.getMessage(), S8.LOG.format(exception));
+}
+</code></pre>
+</div>
+<div class="intent"><strong>Intent</strong> One call shape for every record. Name the issuing class and the user, and the log answers “who, where, what” without a logging framework to configure.</div>
+        </article>
+        <nav class="toc" data-toc></nav>
+      </div>
+    </div>
+  </div>
+  <div id="site-footer"></div>
+  <script src="/assets/js/site.js?v=20"></script>
+</body>
+</html>

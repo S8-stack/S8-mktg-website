@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,26 +32,31 @@
         <article>
 <p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/api/">API</a> / Mail</p>
 <h1 class="plain">Mail</h1>
-<div class="badge-row"><span class="badge badge-api">com.s8.meta.api.flow.mail</span></div>
+<div class="badge-row"><span class="badge badge-api">com.s8.api.flow.mail</span></div>
 <p>Outbound mail is a flow feature, not a sidecar SMTP client you wire yourself.</p>
 <h2 id="manager">MailManager</h2>
 <dl class="deflist">
   <dt>sendMail(request)</dt>
   <dd><span class="sig">SendMailS8Response sendMail(SendMailS8Request)</span></dd>
 </dl>
-<p><code>SendMailS8Request</code> takes <code>(boolean isOutOfFlow, S8MailComposing)</code>. The composing lambda receives an <code>S8MailComposer</code> with fluent HTML helpers: <code>setDisplayedSender</code>, <code>setRecipient</code>, <code>setSubject</code>, <code>html_appendBaseElement</code>.</p>
+<p><code>SendMailS8Request</code> takes <code>(boolean isOutOfFlow, S8MailComposing)</code>. The composing lambda receives an <code>S8MailComposer</code> with fluent HTML helpers: <code>setDisplayedSender</code>, <code>setRecipient</code>, <code>setSubject</code>, <code>html_setWrapperStyle</code>, <code>html_appendBaseElement</code>.</p>
+<h2 id="status">Response</h2>
+<p><code>SendMailS8Response</code> carries a <code>status</code> and a <code>message</code>: <code>OK</code>, <code>MAIL_REJECTED_BY_OUTGOING_SERVER</code>, <code>MAIL_REJECTED_BY_INCOMING_SERVER</code>, <code>INVALID_COMPOSING</code>, <code>SERVICE_NOT_SET_UP</code>, <code>INTERNAL_ERROR</code>.</p>
 <h2 id="example">Example</h2>
 <div class="codebox">
   <div class="codebox-bar">
     <span class="filename">mail.java</span>
     <button class="copy" type="button" data-copy>Copy</button>
   </div>
-  <pre data-lang="java"><code class="lang-java">flow.mail().sendMail(new SendMailS8Request(false, composer -> {
+  <pre data-lang="java"><code class="lang-java">SendMailS8Response sent = flow.mail().sendMail(new SendMailS8Request(false, composer -> {
   composer.setDisplayedSender("App")
       .setRecipient("user@example.com")
       .setSubject("Welcome")
       .html_appendBaseElement("p", null, null, "Hello from S8");
 }));
+if (sent.status != SendMailS8Response.Status.OK) {
+  S8.LOG.record(S8LogEntryNature.WARNING, getClass(), flow.getMe(), "mail not sent", sent.message);
+}
 </code></pre>
 </div>
         </article>
@@ -60,6 +65,6 @@
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

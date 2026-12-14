@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Build system — S8 Docs</title>
-  <meta name="description" content="S8-meta-build compiles the DAG of modules into the prod stack.">
+  <meta name="description" content="s8-tools compiles the DAG of modules from the codebase into the stack.">
   <link rel="canonical" href="https://stack8.tech/docs/build/">
   <meta property="og:image" content="https://stack8.tech/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,18 +32,43 @@
         <article>
 <p class="crumb"><a href="/docs/">Docs</a> / Build</p>
 <h1 class="plain">Build system</h1>
-<div class="badge-row"><span class="badge badge-api">S8-meta-build</span></div>
-<p>Developers work under <code>dev.stack</code>. <code>S8StackBuilder</code> walks the dependency DAG, compiles each module with <code>javac --module-path</code> against already-built jars on <code>prod.stack</code>, packages <code>{target}.jar</code>, and mirrors web/static assets into prod.</p>
+<div class="badge-row">
+  <span class="badge badge-api">S8-tools</span>
+  <span class="badge">com.s8.tools</span>
+</div>
+<p>Developers work under <code>codebase.root</code>. <code>s8-tools compile</code> walks the dependency DAG, compiles each module with <code>javac --module-path</code> against the jars already published under <code>stack.root</code>, packages the jar, and mirrors web and static assets into the stack.</p>
+<h2 id="cli">Command line</h2>
+<div class="codebox">
+  <div class="codebox-bar">
+    <span class="filename">shell</span>
+    <button class="copy" type="button" data-copy>Copy</button>
+  </div>
+  <pre data-lang="properties"><code class="lang-properties"># JAVA_HOME and S8_TOOLS default from /etc/s8-conf.properties
+s8-tools compile -v S8/S8-pkgs-ui-aloe
+s8-tools start S8/S8-pkgs-ui-aloe
+s8-tools stop
+</code></pre>
+</div>
+<table class="params">
+  <thead><tr><th>Verb</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>compile [options] &lt;module&gt;…</code></td><td>Build the modules, by target name, and their dependencies. <code>-v</code> prints the build output, <code>-l</code> only builds a module that has never been built.</td></tr>
+    <tr><td><code>start &lt;repository&gt; [argument…]</code></td><td>Run <code>&lt;stack.root&gt;/&lt;repository&gt;/_exec.sh</code>, the script written when a module is built with a <code>main</code> class.</td></tr>
+    <tr><td><code>stop</code></td><td>Ask the local server to shut down.</td></tr>
+  </tbody>
+</table>
 <h2 id="pipeline">Per-module pipeline</h2>
 <ol>
-  <li>Working dir = <code>{dev}/{target}</code>.</li>
-  <li>Clean <code>forge/</code>; create <code>forge/java</code>, <code>forge/classes</code>.</li>
+  <li>Working dir = <code>{codebase.root}/{target}</code>.</li>
   <li>Copy <code>sources</code> (and optional <code>demos</code>, <code>tools</code>, <code>dev-ops</code>) into <code>forge/java/{module.java}/</code>.</li>
-  <li>Compile: <code>javac --module-path {prod jars of deps} -d forge/classes --module-source-path forge/java --module {module.java}</code>.</li>
-  <li>Write <code>MANIFEST.MF</code> (<code>Build-Mode: prod</code>, optional <code>Main-Class</code>, <code>Class-Path</code>).</li>
-  <li>Jar into <code>{prod}/{target}/classes/{target}.jar</code>.</li>
-  <li>Copy <code>build.properties</code>, <code>sources/</code>, optional <code>guidelines/</code>, <code>web-sources/</code> → <code>web-classes/</code>, <code>static-assets/</code>.</li>
+  <li>Compile: <code>javac --module-path {dependency jars} -d forge/classes --module-source-path forge/java --module {module.java}</code>.</li>
+  <li>Jar into <code>{stack.root}/{target}/classes/{last-segment}.jar</code>.</li>
+  <li>Copy <code>sources/</code>, <code>web-sources/</code> → <code>web-classes/</code>, and <code>cli/</code>, <code>guidelines/</code>, <code>static-assets/</code> when present.</li>
+  <li>Record the git commit in <code>{stack.root}/{target}/_module.properties</code>.</li>
 </ol>
+<h2 id="freshness">What gets rebuilt</h2>
+<p>The module you name is built. A dependency is rebuilt when it has no published build, when its recorded commit does not match the checkout, or when the checkout is dirty.</p>
+<div class="warn"><strong>After a compile</strong> A server serves scripts from <code>web-classes</code> and reads them when it boots. After a compile that changes JavaScript or CSS, stop the server, start it again, then hard-reload the browser.</div>
 <p>See <a href="/docs/build/properties.html">build.properties</a> and <a href="/docs/build/s8-stack-builder.html">S8StackBuilder</a>.</p>
         </article>
         <nav class="toc" data-toc></nav>
@@ -51,6 +76,6 @@
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>

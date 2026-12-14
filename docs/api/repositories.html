@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;600;700;800&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css?v=19">
+  <link rel="stylesheet" href="/assets/css/site.css?v=22">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,19 +32,23 @@
         <article>
 <p class="crumb"><a href="/docs/">Docs</a> / <a href="/docs/api/">API</a> / RepositoriesDB</p>
 <h1>RepositoriesDB</h1>
-<div class="badge-row"><span class="badge badge-api">com.s8.meta.api.flow.repository</span></div>
+<div class="badge-row">
+  <span class="badge badge-api">com.s8.api.flow.repository</span>
+  <span class="badge">com.s8.api.flow.repository.objects</span>
+</div>
 <p>Repository DB behaves like a git-saved codebase, but with plain objects instead of files. Addresses, branches, versions, authors, comments.</p>
 <h2 id="methods">Instance methods</h2>
 <dl class="deflist">
-  <dt>createRepository</dt><dd>Name, address, branch, initial objects, commit message.</dd>
-  <dt>getRepository / getBranch</dt><dd>Metadata: <code>S8RepositoryMetadata</code>, <code>S8BranchMetadata</code>.</dd>
-  <dt>forkRepository / forkBranch</dt><dd>Fork the object graph the way you would fork a repo.</dd>
-  <dt>commitBranch</dt><dd>Commit a new version of the graph.</dd>
-  <dt>cloneBranch</dt><dd>Clone at a version, often <code>S8SyncFlow.HEAD_VERSION</code>.</dd>
-  <dt>deleteRepository</dt><dd>Remove a repository.</dd>
+  <dt>createRepository(request)</dt><dd><code>CreateRepositoryS8Request(name, address, info, mainBranchName, objects, initialCommitComment)</code>. The initiator becomes owner of the repository and of its main branch.</dd>
+  <dt>getRepository(request) / getBranch(request)</dt><dd>Metadata: <code>S8RepositoryMetadata</code> (name, address, owner, creation date, branches), <code>S8BranchMetadata</code> (head version, fork origin, owner).</dd>
+  <dt>forkRepository(request) / forkBranch(request)</dt><dd>Fork the object graph the way you would fork a repo, from a branch at a version.</dd>
+  <dt>commitBranch(request)</dt><dd><code>CommitBranchS8Request(address, branchId, objects, author, comment)</code>. Commit a new version of the graph.</dd>
+  <dt>cloneBranch(request)</dt><dd><code>CloneBranchS8Request(address, branchId[, version])</code>. Without a version it clones <code>S8SyncFlow.HEAD_VERSION</code>; the response carries <code>objects</code>.</dd>
 </dl>
+<h2 id="status">Status and version</h2>
+<p>Each response has its own nested <code>Status</code> enum. Create, commit, and fork responses also return the <code>version</code> they produced, so every write is addressable afterwards.</p>
 <h2 id="objects">RepoS8Object</h2>
-<p>Binds <code>_S8_vertex</code> via <code>RepoS8Vertex.FACTORY.createRepoS8Vertex(this)</code>. Use it as the node type of anything you want versioned like source.</p>
+<p>Binds <code>_S8_vertex</code> via <code>RepoS8Vertex.FACTORY.createRepoS8Vertex(this)</code>. Use it as the node type of anything you want versioned like source, and declare the classes on the module with <a href="/docs/modules/s8-module.html"><code>addRepoClasses</code></a>.</p>
 <h2 id="example">Example</h2>
 <div class="codebox">
   <div class="codebox-bar">
@@ -55,8 +59,15 @@
 repos.createRepository(new CreateRepositoryS8Request(
     "MyRepo", "repo/ada/demo", "demo", "main",
     new RepoS8Object[]{ root }, "initial commit"));
+
+CommitBranchS8Response commit = repos.commitBranch(new CommitBranchS8Request(
+    "repo/ada/demo", "main", new RepoS8Object[]{ root }, "ada", "second pass"));
+
 CloneBranchS8Response clone = repos.cloneBranch(
-    new CloneBranchS8Request("repo/ada/demo", "main"));
+    new CloneBranchS8Request("repo/ada/demo", "main", commit.version));
+if (clone.status == CloneBranchS8Response.Status.OK) {
+  Object[] objects = clone.objects;
+}
 </code></pre>
 </div>
 <div class="intent"><strong>Intent</strong> When the data <em>is</em> the product — CAD, a document, a model — put it in a repository so history, fork, and clone are native.</div>
@@ -66,6 +77,6 @@ CloneBranchS8Response clone = repos.cloneBranch(
     </div>
   </div>
   <div id="site-footer"></div>
-  <script src="/assets/js/site.js?v=19"></script>
+  <script src="/assets/js/site.js?v=20"></script>
 </body>
 </html>
